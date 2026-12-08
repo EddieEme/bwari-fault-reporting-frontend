@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+}
+
+::selection {
+  background: #E8A33D;
+  color: #1C1F1D;
+}
+
+/* Ledger-style repeating hairline background, used sparingly on auth/hero surfaces */
+.ledger-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 27px,
+    rgba(28, 31, 29, 0.06) 28px
+  );
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid #1C1F1D;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
