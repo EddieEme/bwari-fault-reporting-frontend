@@ -30,4 +30,15 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isAuthRequest = error.config?.url?.includes("/auth/token");
+    if (error.response?.status === 401 && !isAuthRequest && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("bwr:unauthorized"));
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const wait = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms));

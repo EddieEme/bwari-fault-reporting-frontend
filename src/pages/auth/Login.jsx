@@ -17,7 +17,7 @@ const ROLE_LANDING = {
 };
 
 export default function Login() {
-  const { login, loading, error } = useAuth();
+  const { login, loading, error, sessionMessage } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -80,6 +80,12 @@ export default function Login() {
           <p className="mt-1.5 text-sm text-slate">
             Use your Bwari LEA credentials to continue.
           </p>
+
+          {sessionMessage && (
+            <p className="mt-4 rounded border border-amber-dark/30 bg-amber-bg px-3 py-2 text-sm text-ink">
+              {sessionMessage}
+            </p>
+          )}
 
           <form onSubmit={submit} className="mt-7 flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
