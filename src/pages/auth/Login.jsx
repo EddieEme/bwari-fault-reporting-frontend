@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { HardHat, ArrowRight } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Button from "../../components/Button";
@@ -17,10 +17,14 @@ const ROLE_LANDING = {
 };
 
 export default function Login() {
-  const { login, loading, error, sessionMessage } = useAuth();
+  const { user, login, loading, error, sessionMessage } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  if (user && ROLE_LANDING[user.role]) {
+    return <Navigate to={ROLE_LANDING[user.role]} replace />;
+  }
 
   const submit = async (e) => {
     e.preventDefault();
