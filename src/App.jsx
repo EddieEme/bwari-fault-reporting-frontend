@@ -25,9 +25,11 @@ function RootRedirect() {
   return <Navigate to={ROLE_LANDING[user.role]} replace />;
 }
 
+const routerBasename = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={routerBasename}>
       <AuthProvider>
         <Routes>
           <Route path="/" element={<RootRedirect />} />

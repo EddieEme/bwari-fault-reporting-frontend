@@ -58,7 +58,7 @@ export default function Analytics() {
         Severity-weighted, evidence-based patterns across Bwari Area Council schools.
       </p>
 
-      <div className="mt-6 grid grid-cols-3 gap-4">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-md border border-ink/10 bg-white p-5">
           <p className="font-display text-3xl font-medium text-ink">{summary.avgResolutionDays}</p>
           <p className="mt-1 text-xs uppercase tracking-wide text-slate">Avg. days to resolve</p>

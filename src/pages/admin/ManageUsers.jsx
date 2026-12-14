@@ -54,7 +54,7 @@ export default function ManageUsers() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-medium text-ink">Users &amp; roles</h1>
           <p className="mt-1.5 text-sm text-slate">
@@ -67,7 +67,7 @@ export default function ManageUsers() {
       </div>
 
       {showForm && (
-        <form onSubmit={submit} className="mt-5 grid grid-cols-2 gap-3 rounded-md border border-ink/10 bg-white p-5">
+        <form onSubmit={submit} className="mt-5 grid grid-cols-1 gap-3 rounded-md border border-ink/10 bg-white p-5 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-xs font-medium text-ink-soft">
             Full name
             <input
@@ -112,7 +112,7 @@ export default function ManageUsers() {
             </select>
           </label>
           {form.role === ROLES.SCHOOL_ADMIN && (
-            <label className="col-span-2 flex flex-col gap-1 text-xs font-medium text-ink-soft">
+            <label className="flex flex-col gap-1 text-xs font-medium text-ink-soft sm:col-span-2">
               Linked school
               <select
                 required
@@ -129,7 +129,7 @@ export default function ManageUsers() {
               </select>
             </label>
           )}
-          <div className="col-span-2 flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
             <Button type="button" variant="secondary" onClick={() => setShowForm(false)}>
               Cancel
             </Button>
@@ -140,7 +140,7 @@ export default function ManageUsers() {
         </form>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-md border border-ink/10 bg-white">
+      <div className="mt-6 overflow-x-auto rounded-md border border-ink/10 bg-white">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-ink/10 bg-paper-dim text-xs uppercase tracking-wide text-slate">
             <tr>
