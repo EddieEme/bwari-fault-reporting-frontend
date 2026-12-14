@@ -57,14 +57,18 @@ export default function ReportFault() {
         const userSchoolId = user?.schoolId || user?.school_id || user?.school?.id || (typeof user?.school === "number" ? user.school : null);
         if (userSchoolId) {
           setSelectedSchoolId(String(userSchoolId));
-        } else if (!selectedSchoolId && list.length > 0) {
-          setSelectedSchoolId(String(list[0].id));
+        } else if (list.length > 0) {
+          setSelectedSchoolId((prev) => prev || String(list[0].id));
         }
       })
       .catch((err) => console.warn("Failed to load schools:", err));
   }, [user]);
 
   const effectiveSchoolId = selectedSchoolId || user?.schoolId || user?.school_id || user?.school?.id;
+  const matchedSchool = schoolsList.find((s) => String(s.id) === String(effectiveSchoolId));
+  const schoolDisplayName = matchedSchool
+    ? `${matchedSchool.name} (${matchedSchool.district || "Bwari"})`
+    : user?.school?.name || (effectiveSchoolId ? `School #${effectiveSchoolId}` : "Loading school…");
 
   const canAdvance = [
     Boolean(category),
@@ -253,23 +257,15 @@ export default function ReportFault() {
 
         {step === 2 && (
           <div className="flex flex-col gap-4">
-            {schoolsList.length > 0 && (
-              <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium text-ink">School</span>
-                <select
-                  value={selectedSchoolId}
-                  onChange={(e) => setSelectedSchoolId(e.target.value)}
-                  className="focus-ring rounded border border-ink/20 bg-white px-3 py-2.5 text-sm text-ink"
-                >
-                  <option value="">-- Select school --</option>
-                  {schoolsList.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.district || "Bwari"})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium text-ink">School</span>
+              <input
+                type="text"
+                readOnly
+                value={schoolDisplayName}
+                className="focus-ring cursor-default rounded border border-ink/15 bg-paper-dim/70 px-3 py-2.5 text-sm text-ink-soft"
+              />
+            </label>
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium text-ink">Facility location</span>
               <input
@@ -342,7 +338,7 @@ export default function ReportFault() {
               <div className="col-span-2">
                 <p className="text-xs uppercase tracking-wide text-slate">School</p>
                 <p className="font-medium text-ink">
-                  {schoolsList.find((s) => String(s.id) === String(effectiveSchoolId))?.name || user?.school?.name || "School selected"}
+                  {matchedSchool?.name || user?.school?.name || schoolDisplayName}
                 </p>
               </div>
               <div>
