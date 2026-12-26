@@ -12,6 +12,7 @@ import { formatApiError } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import { ROLES } from "../../api/mockData";
 import Button from "../../components/Button";
+import Pagination, { DEFAULT_PAGE_SIZE } from "../../components/Pagination";
 
 const ROLE_LABELS = {
   [ROLES.SCHOOL_ADMIN]: "School Administrator",
@@ -59,6 +60,14 @@ export default function ManageUsers() {
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [page, setPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(users.length / DEFAULT_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedUsers = users.slice(
+    (currentPage - 1) * DEFAULT_PAGE_SIZE,
+    currentPage * DEFAULT_PAGE_SIZE
+  );
 
   const refreshUsers = async () => {
     setLoading(true);
@@ -397,7 +406,7 @@ export default function ManageUsers() {
                 <td className="px-5 py-6 text-slate" colSpan={5}>No users found.</td>
               </tr>
             )}
-            {users.map((u) => (
+            {pagedUsers.map((u) => (
               <tr key={u.id}>
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-2.5">
@@ -473,6 +482,13 @@ export default function ManageUsers() {
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        page={currentPage}
+        totalItems={users.length}
+        pageSize={DEFAULT_PAGE_SIZE}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

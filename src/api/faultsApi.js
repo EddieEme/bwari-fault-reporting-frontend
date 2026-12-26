@@ -29,6 +29,37 @@ export async function login({ email, password }) {
 }
 
 // -----------------------------------------------------------------------------
+// Pagination helper for DRF responses
+// Follows `next` links safely using apiClient's HTTPS baseURL.
+// -----------------------------------------------------------------------------
+async function fetchAllPages(endpoint, initialParams = {}) {
+  const MAX_PAGES = 50;
+  let params = { ...initialParams };
+  const collected = [];
+
+  for (let i = 0; i < MAX_PAGES; i += 1) {
+    const { data } = await apiClient.get(endpoint, { params });
+    if (Array.isArray(data)) {
+      return data;
+    }
+    const results = data?.results || [];
+    collected.push(...results);
+
+    if (!data?.next) {
+      break;
+    }
+    try {
+      const nextUrl = new URL(data.next, "https://placeholder.local");
+      params = Object.fromEntries(nextUrl.searchParams.entries());
+    } catch {
+      break;
+    }
+  }
+
+  return collected;
+}
+
+// -----------------------------------------------------------------------------
 // Schools
 // GET/POST /api/v1/schools/
 // -----------------------------------------------------------------------------
@@ -42,8 +73,7 @@ export async function listSchools() {
       ).length,
     }));
   }
-  const { data } = await apiClient.get("/schools/");
-  return Array.isArray(data) ? data : (data?.results || []);
+  return fetchAllPages("/schools/");
 }
 
 export async function createSchool(payload) {
@@ -98,8 +128,7 @@ export async function listUsers() {
       school: u.schoolId ? schools.find((s) => s.id === u.schoolId) : null,
     }));
   }
-  const { data } = await apiClient.get("/users/");
-  return Array.isArray(data) ? data : (data?.results || []);
+  return fetchAllPages("/users/");
 }
 
 export async function createUser(payload) {
@@ -208,8 +237,7 @@ export async function listFaults({ user, filters = {} } = {}) {
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       .map(hydrateFault);
   }
-  const { data } = await apiClient.get("/faults/", { params: filters });
-  return Array.isArray(data) ? data : (data?.results || []);
+  return fetchAllPages("/faults/", filters);
 }
 
 export async function getFault(id) {

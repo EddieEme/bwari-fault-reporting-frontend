@@ -8,6 +8,7 @@ import { STATUSES } from "../../api/mockData";
 import StatusBadge from "../../components/StatusBadge";
 import SeverityBadge from "../../components/SeverityBadge";
 import TicketChip from "../../components/TicketChip";
+import Pagination, { DEFAULT_PAGE_SIZE } from "../../components/Pagination";
 
 const STATUS_LABELS = STATUSES.reduce((acc, s) => {
   acc[s] = s.replace(/_/g, " ");
@@ -21,6 +22,7 @@ export default function TicketHistory() {
   const [faults, setFaults] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     let active = true;
@@ -43,12 +45,20 @@ export default function TicketHistory() {
 
   const handleStatusChange = (value) => {
     setLoading(true);
+    setPage(1);
     if (value) {
       setSearchParams({ status: value });
     } else {
       setSearchParams({});
     }
   };
+
+  const totalPages = Math.max(1, Math.ceil(faults.length / DEFAULT_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedFaults = faults.slice(
+    (currentPage - 1) * DEFAULT_PAGE_SIZE,
+    currentPage * DEFAULT_PAGE_SIZE
+  );
 
   return (
     <div>
@@ -64,6 +74,7 @@ export default function TicketHistory() {
             value={search}
             onChange={(e) => {
               setLoading(true);
+              setPage(1);
               setSearch(e.target.value);
             }}
             placeholder="Search by ticket ID, location or description"
@@ -95,7 +106,7 @@ export default function TicketHistory() {
             <p className="text-sm text-slate">No tickets match your search yet.</p>
           </div>
         )}
-        {faults.map((f) => (
+        {pagedFaults.map((f) => (
           <Link
             key={f.id}
             to={`/tickets/${f.id}`}
@@ -125,6 +136,13 @@ export default function TicketHistory() {
           </Link>
         ))}
       </div>
+
+      <Pagination
+        page={currentPage}
+        totalItems={faults.length}
+        pageSize={DEFAULT_PAGE_SIZE}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

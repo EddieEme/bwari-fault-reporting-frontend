@@ -4,6 +4,7 @@ import { listSchools, createSchool, updateSchool, deleteSchool } from "../../api
 import { formatApiError } from "../../api/client";
 import { DISTRICTS } from "../../api/mockData";
 import Button from "../../components/Button";
+import Pagination, { DEFAULT_PAGE_SIZE } from "../../components/Pagination";
 
 const emptyForm = { name: "", code: "", district: DISTRICTS[0], type: "Primary", enrollment: "" };
 
@@ -18,6 +19,14 @@ export default function ManageSchools() {
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [page, setPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(schools.length / DEFAULT_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedSchools = schools.slice(
+    (currentPage - 1) * DEFAULT_PAGE_SIZE,
+    currentPage * DEFAULT_PAGE_SIZE
+  );
 
   const refreshSchools = async () => {
     setLoading(true);
@@ -232,7 +241,7 @@ export default function ManageSchools() {
                 <td className="px-5 py-6 text-slate" colSpan={6}>No schools found.</td>
               </tr>
             )}
-            {schools.map((s) => (
+            {pagedSchools.map((s) => (
               <tr key={s.id}>
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-2.5">
@@ -300,6 +309,13 @@ export default function ManageSchools() {
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        page={currentPage}
+        totalItems={schools.length}
+        pageSize={DEFAULT_PAGE_SIZE}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

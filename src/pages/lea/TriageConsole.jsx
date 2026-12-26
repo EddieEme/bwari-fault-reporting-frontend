@@ -8,6 +8,7 @@ import { CATEGORIES, SEVERITIES, STATUSES, DISTRICTS } from "../../api/mockData"
 import StatusBadge from "../../components/StatusBadge";
 import SeverityBadge from "../../components/SeverityBadge";
 import TicketChip from "../../components/TicketChip";
+import Pagination, { DEFAULT_PAGE_SIZE } from "../../components/Pagination";
 
 const STATUS_LABELS = STATUSES.reduce((acc, s) => {
   acc[s] = s.replace(/_/g, " ");
@@ -35,6 +36,7 @@ export default function TriageConsole() {
   const { user } = useAuth();
   const [faults, setFaults] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
   const [filters, setFilters] = useState({
     search: "",
     district: "",
@@ -45,19 +47,33 @@ export default function TriageConsole() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    listFaults({ user, filters }).then((data) => {
-      if (active) {
-        setFaults(data);
-        setLoading(false);
-      }
-    });
+    listFaults({ user, filters })
+      .then((data) => {
+        if (active) {
+          setFaults(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
   }, [user, filters]);
 
-  const setFilter = (key) => (value) => setFilters((f) => ({ ...f, [key]: value }));
+  const setFilter = (key) => (value) => {
+    setLoading(true);
+    setPage(1);
+    setFilters((f) => ({ ...f, [key]: value }));
+  };
+
+  const totalPages = Math.max(1, Math.ceil(faults.length / DEFAULT_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedFaults = faults.slice(
+    (currentPage - 1) * DEFAULT_PAGE_SIZE,
+    currentPage * DEFAULT_PAGE_SIZE
+  );
 
   return (
     <div>
@@ -90,7 +106,7 @@ export default function TriageConsole() {
             <p className="text-sm text-slate">No tickets match these filters.</p>
           </div>
         )}
-        {faults.map((f) => (
+        {pagedFaults.map((f) => (
           <Link
             key={f.id}
             to={`/tickets/${f.id}`}
@@ -120,6 +136,13 @@ export default function TriageConsole() {
           </Link>
         ))}
       </div>
+
+      <Pagination
+        page={currentPage}
+        totalItems={faults.length}
+        pageSize={DEFAULT_PAGE_SIZE}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

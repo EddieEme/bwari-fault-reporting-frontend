@@ -6,6 +6,7 @@ import { listFaults, getAnalyticsSummary } from "../../api/faultsApi";
 import StatusBadge from "../../components/StatusBadge";
 import SeverityBadge from "../../components/SeverityBadge";
 import TicketChip from "../../components/TicketChip";
+import Pagination, { DEFAULT_PAGE_SIZE } from "../../components/Pagination";
 
 function StatCard({ icon: Icon, label, value, tone = "text-ink" }) {
   return (
@@ -21,6 +22,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [summary, setSummary] = useState(null);
   const [criticalFaults, setCriticalFaults] = useState([]);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     getAnalyticsSummary().then(setSummary);
@@ -28,6 +30,13 @@ export default function Dashboard() {
       setCriticalFaults(data.filter((f) => !["RESOLVED", "REJECTED"].includes(f.status)))
     );
   }, [user]);
+
+  const totalPages = Math.max(1, Math.ceil(criticalFaults.length / DEFAULT_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedCritical = criticalFaults.slice(
+    (currentPage - 1) * DEFAULT_PAGE_SIZE,
+    currentPage * DEFAULT_PAGE_SIZE
+  );
 
   return (
     <div>
@@ -55,7 +64,7 @@ export default function Dashboard() {
           {criticalFaults.length === 0 && (
             <p className="px-5 py-6 text-sm text-slate">No open critical incidents right now.</p>
           )}
-          {criticalFaults.map((f) => (
+          {pagedCritical.map((f) => (
             <Link
               key={f.id}
               to={`/tickets/${f.id}`}
@@ -78,6 +87,12 @@ export default function Dashboard() {
             </Link>
           ))}
         </div>
+        <Pagination
+          page={currentPage}
+          totalItems={criticalFaults.length}
+          pageSize={DEFAULT_PAGE_SIZE}
+          onPageChange={setPage}
+        />
       </div>
 
       {summary && (
