@@ -42,3 +42,20 @@ apiClient.interceptors.response.use(
 );
 
 export const wait = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Extract a readable message from Axios / DRF validation errors. */
+export function formatApiError(error, fallback = "Something went wrong. Please try again.") {
+  const data = error?.response?.data;
+  if (data) {
+    if (typeof data === "string") return data;
+    if (data.detail) return data.detail;
+    if (data.message) return data.message;
+    if (typeof data === "object") {
+      const entries = Object.entries(data).map(
+        ([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`
+      );
+      if (entries.length > 0) return entries.join(" | ");
+    }
+  }
+  return error?.message || fallback;
+}

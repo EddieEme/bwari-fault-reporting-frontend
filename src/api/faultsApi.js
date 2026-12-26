@@ -57,6 +57,35 @@ export async function createSchool(payload) {
   return data;
 }
 
+export async function updateSchool(id, payload) {
+  if (USE_MOCK) {
+    await wait(300);
+    const school = schools.find((s) => s.id === Number(id));
+    if (!school) throw new Error("School not found.");
+    Object.assign(school, payload);
+    return {
+      ...school,
+      openFaultCount: faultReports.filter(
+        (f) => f.schoolId === school.id && !["RESOLVED", "REJECTED"].includes(f.status)
+      ).length,
+    };
+  }
+  const { data } = await apiClient.patch(`/schools/${id}/`, payload);
+  return data;
+}
+
+export async function deleteSchool(id) {
+  if (USE_MOCK) {
+    await wait(300);
+    const idx = schools.findIndex((s) => s.id === Number(id));
+    if (idx === -1) throw new Error("School not found.");
+    schools.splice(idx, 1);
+    return { deleted: true };
+  }
+  await apiClient.delete(`/schools/${id}/`);
+  return { deleted: true };
+}
+
 // -----------------------------------------------------------------------------
 // Users
 // GET/POST /api/v1/users/
@@ -76,12 +105,60 @@ export async function listUsers() {
 export async function createUser(payload) {
   if (USE_MOCK) {
     await wait(300);
-    const newUser = { id: 1000 + users.length, ...payload };
+    const { password: _password, ...rest } = payload;
+    const newUser = { id: 1000 + users.length, ...rest };
     users.push(newUser);
     return newUser;
   }
-  const { data } = await apiClient.post("/users/", payload);
+  const body = {
+    ...payload,
+    school: payload.school ?? payload.schoolId ?? null,
+  };
+  const { data } = await apiClient.post("/users/", body);
   return data;
+}
+
+export async function updateUser(id, payload) {
+  if (USE_MOCK) {
+    await wait(300);
+    const target = users.find((u) => u.id === Number(id));
+    if (!target) throw new Error("User not found.");
+    const { password: _password, ...rest } = payload;
+    Object.assign(target, rest);
+    return {
+      ...target,
+      school: target.schoolId ? schools.find((s) => s.id === target.schoolId) : null,
+    };
+  }
+  const body = { ...payload };
+  if ("schoolId" in body && !("school" in body)) {
+    body.school = body.schoolId;
+  }
+  const { data } = await apiClient.patch(`/users/${id}/`, body);
+  return data;
+}
+
+export async function changeUserPassword(id, password) {
+  if (USE_MOCK) {
+    await wait(300);
+    const target = users.find((u) => u.id === Number(id));
+    if (!target) throw new Error("User not found.");
+    return { updated: true };
+  }
+  const { data } = await apiClient.patch(`/users/${id}/`, { password });
+  return data;
+}
+
+export async function deleteUser(id) {
+  if (USE_MOCK) {
+    await wait(300);
+    const idx = users.findIndex((u) => u.id === Number(id));
+    if (idx === -1) throw new Error("User not found.");
+    users.splice(idx, 1);
+    return { deleted: true };
+  }
+  await apiClient.delete(`/users/${id}/`);
+  return { deleted: true };
 }
 
 // -----------------------------------------------------------------------------
