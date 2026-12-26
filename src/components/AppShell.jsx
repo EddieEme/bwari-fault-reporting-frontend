@@ -17,6 +17,7 @@ import { ROLES } from "../api/mockData";
 
 const NAV_BY_ROLE = {
   [ROLES.SCHOOL_ADMIN]: [
+    { to: "/school/dashboard", label: "Dashboard", icon: LayoutGrid },
     { to: "/school/report", label: "Report a fault", icon: PlusCircle },
     { to: "/school/tickets", label: "My tickets", icon: ClipboardList },
   ],

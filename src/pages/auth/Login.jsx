@@ -11,7 +11,7 @@ const DEMO_ACCOUNTS = [
 ];
 
 const ROLE_LANDING = {
-  [ROLES.SCHOOL_ADMIN]: "/school/report",
+  [ROLES.SCHOOL_ADMIN]: "/school/dashboard",
   [ROLES.LEA_OFFICER]: "/lea/dashboard",
   [ROLES.SYSTEM_ADMIN]: "/admin/schools",
 };

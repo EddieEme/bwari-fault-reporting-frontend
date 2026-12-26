@@ -4,6 +4,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import { ROLES } from "./api/mockData";
 
 import Login from "./pages/auth/Login";
+import SchoolDashboard from "./pages/school/SchoolDashboard";
 import ReportFault from "./pages/school/ReportFault";
 import TicketHistory from "./pages/school/TicketHistory";
 import Dashboard from "./pages/lea/Dashboard";
@@ -14,7 +15,7 @@ import ManageUsers from "./pages/admin/ManageUsers";
 import TicketDetail from "./pages/shared/TicketDetail";
 
 const ROLE_LANDING = {
-  [ROLES.SCHOOL_ADMIN]: "/school/report",
+  [ROLES.SCHOOL_ADMIN]: "/school/dashboard",
   [ROLES.LEA_OFFICER]: "/lea/dashboard",
   [ROLES.SYSTEM_ADMIN]: "/admin/schools",
 };
@@ -35,6 +36,14 @@ export default function App() {
           <Route path="/" element={<RootRedirect />} />
           <Route path="/login" element={<Login />} />
 
+          <Route
+            path="/school/dashboard"
+            element={
+              <ProtectedRoute roles={[ROLES.SCHOOL_ADMIN]}>
+                <SchoolDashboard />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/school/report"
             element={
