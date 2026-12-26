@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Inbox } from "lucide-react";
+import { Search, Inbox, Camera } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { listFaults } from "../../api/faultsApi";
+import { getResolutionPhotoUrl } from "../../api/client";
 import StatusBadge from "../../components/StatusBadge";
 import SeverityBadge from "../../components/SeverityBadge";
 import TicketChip from "../../components/TicketChip";
@@ -66,8 +67,15 @@ export default function TicketHistory() {
                 <span className="text-xs text-slate">{f.category}</span>
               </div>
               <p className="mt-1 truncate text-sm font-medium text-ink">{f.location}</p>
-              <p className="mt-0.5 text-xs text-slate">
-                Reported {new Date(f.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+              <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate">
+                <span>
+                  Reported {new Date(f.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                </span>
+                {getResolutionPhotoUrl(f) && (
+                  <span className="inline-flex items-center gap-1 text-verdant-dark">
+                    <Camera size={12} /> Repair photo attached
+                  </span>
+                )}
               </p>
             </div>
             <div className="flex flex-shrink-0 flex-col items-end gap-2">

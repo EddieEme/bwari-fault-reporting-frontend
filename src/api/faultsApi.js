@@ -301,13 +301,20 @@ export async function submitFault({ user, category, severity, location, descript
 // Maintenance Logs / Status Transitions
 // PATCH /api/v1/faults/:id/status/
 // -----------------------------------------------------------------------------
-export async function updateFaultStatus({ faultId, status, note, officer }) {
+export async function updateFaultStatus({ faultId, status, note, officer, photoFile }) {
   if (USE_MOCK) {
     await wait(400);
     const fault = faultReports.find((f) => f.id === Number(faultId));
     if (!fault) throw new Error("Ticket not found.");
+    if (status === "RESOLVED" && !photoFile) {
+      throw new Error("Attach a photo of the completed repair before marking this ticket as resolved.");
+    }
+    const resolutionPhotoUrl = photoFile ? URL.createObjectURL(photoFile) : null;
     fault.status = status;
     fault.updatedAt = new Date().toISOString();
+    if (resolutionPhotoUrl) {
+      fault.resolutionPhotoUrl = resolutionPhotoUrl;
+    }
     const nid = nextIds().logId();
     maintenanceLogs.push({
       id: nid,
@@ -315,10 +322,22 @@ export async function updateFaultStatus({ faultId, status, note, officer }) {
       updatedBy: officer.id,
       status,
       note,
+      photoUrl: resolutionPhotoUrl,
       createdAt: new Date().toISOString(),
     });
     return hydrateFault(fault);
   }
+
+  if (photoFile) {
+    const form = new FormData();
+    form.append("status", status);
+    form.append("note", note);
+    form.append("photo", photoFile);
+    form.append("resolution_photo", photoFile);
+    const { data } = await apiClient.patch(`/faults/${faultId}/status/`, form);
+    return data;
+  }
+
   const { data } = await apiClient.patch(`/faults/${faultId}/status/`, { status, note });
   return data;
 }

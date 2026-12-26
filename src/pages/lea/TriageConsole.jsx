@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Inbox } from "lucide-react";
+import { Search, Inbox, Camera } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { listFaults } from "../../api/faultsApi";
+import { getResolutionPhotoUrl } from "../../api/client";
 import { CATEGORIES, SEVERITIES, STATUSES, DISTRICTS } from "../../api/mockData";
 import StatusBadge from "../../components/StatusBadge";
 import SeverityBadge from "../../components/SeverityBadge";
@@ -103,7 +104,14 @@ export default function TriageConsole() {
               <p className="mt-1 truncate text-sm font-medium text-ink">
                 {f.school?.name} &middot; {f.location}
               </p>
-              <p className="mt-0.5 text-xs text-slate">{f.school?.district}</p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate">
+                <span>{f.school?.district}</span>
+                {getResolutionPhotoUrl(f) && (
+                  <span className="inline-flex items-center gap-1 text-verdant-dark">
+                    <Camera size={12} /> Repair photo attached
+                  </span>
+                )}
+              </p>
             </div>
             <div className="flex flex-shrink-0 flex-col items-end gap-2">
               <StatusBadge status={f.status} />

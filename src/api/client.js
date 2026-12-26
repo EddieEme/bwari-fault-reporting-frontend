@@ -43,6 +43,47 @@ apiClient.interceptors.response.use(
 
 export const wait = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Resolve relative Django /media/... URLs against the backend origin. */
+export function resolveMediaUrl(url) {
+  if (!url) return null;
+  if (/^(https?:|blob:|data:)/i.test(url)) return url;
+  try {
+    const origin = new URL(API_BASE_URL, window.location.origin).origin;
+    const normalizedPath = url.startsWith("/") ? url : `/${url}`;
+    return `${origin}${normalizedPath}`;
+  } catch {
+    return url;
+  }
+}
+
+/** Pick the after-repair / resolution photo URL from a fault or its RESOLVED log. */
+export function getResolutionPhotoUrl(fault) {
+  if (!fault) return null;
+  const fromFault =
+    fault.resolutionPhotoUrl ||
+    fault.resolution_photo_url ||
+    fault.resolution_photo ||
+    fault.resolvedPhotoUrl ||
+    fault.resolved_photo ||
+    fault.fixed_photo ||
+    fault.after_photo;
+  if (fromFault) return resolveMediaUrl(fromFault);
+
+  const resolvedLog = fault.logs?.find(
+    (l) =>
+      l.status === "RESOLVED" &&
+      (l.photoUrl || l.photo_url || l.photo || l.resolution_photo || l.image_url || l.image)
+  );
+  const fromLog =
+    resolvedLog?.photoUrl ||
+    resolvedLog?.photo_url ||
+    resolvedLog?.photo ||
+    resolvedLog?.resolution_photo ||
+    resolvedLog?.image_url ||
+    resolvedLog?.image;
+  return resolveMediaUrl(fromLog);
+}
+
 /** Extract a readable message from Axios / DRF validation errors. */
 export function formatApiError(error, fallback = "Something went wrong. Please try again.") {
   const data = error?.response?.data;
